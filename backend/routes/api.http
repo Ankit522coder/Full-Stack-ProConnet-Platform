@@ -1,0 +1,59 @@
+POST http://localhost:9080/register HTTP/1.1
+content-Type: application/json
+
+{
+    "username": "Rahul1",
+    "password": "password123",
+    "email": "rahul1@example.com",
+    "name": "Rahul"
+}
+
+###
+
+POST http://localhost:9080/login HTTP/1.1
+content-Type: application/json
+
+{
+    "email": "rahul1@example.com",
+    "password": "password123"
+}
+
+###
+
+
+GET http://localhost:9080/get_user_and_profile
+Content-Type: application/json
+
+{
+    "token": "your_token_here"
+}
+
+
+###
+
+POST http://localhost:9080/update_profile_data
+Content-Type: application/json
+
+{
+    "token": "",
+    "bio"
+    "currentPost": "CTO",
+    "pastWork": [
+        {
+            "company": "Microsoft",
+            "position": "CTO",
+            "years": "2+"
+        }
+    ],
+    "education": [
+        {
+            "school": "IIT",
+            "degree": "B.Tech",
+            "fieldOfStudy": "2023-2027"
+        }
+    ]
+}
+
+###
+
+GET http://localhost:9080/user/get_all_users
