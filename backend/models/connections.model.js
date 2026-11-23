@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const connetionRequest = new mongoose.Schema({
+const connectionRequest = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"

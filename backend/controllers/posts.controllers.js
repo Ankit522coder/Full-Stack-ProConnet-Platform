@@ -1,6 +1,7 @@
 import Post from "../models/posts.model.js";
 import Profile from "../models/profile.model.js";
 import User from "../models/user.model.js";
+import Comment from "../models/comments.model.js";
 import bcrypt from "bcrypt";
 
 
@@ -103,16 +104,13 @@ export const commentPost = async (req, res) => {
             return res.status(404).json({ message: "Post not found" });
         }
 
-        // Create a new comment
         const comment = new Comment({
             userId: user._id,
             postId: post_id,
             body: commentBody
         });
 
-        
-        
-        await post.save();
+        await comment.save();
 
         return res.status(200).json({ message: "Comment added successfully" });
     } catch (error) {
@@ -123,7 +121,7 @@ export const commentPost = async (req, res) => {
 
 
 export const get_comments_by_post = async (req, res) => {
-    const { post_id } = req.body;
+    const { post_id } = req.query;
 
     try {
         const post = await Post.findOne({ _id: post_id });
@@ -132,9 +130,11 @@ export const get_comments_by_post = async (req, res) => {
             return res.status(404).json({ message: "Post not found" });
         }
 
-        
+        const comments = await Comment
+            .find({ postId: post_id })
+            .populate("userId", "username name profilePicture");
 
-        return res.json({ comments : post.comments });
+        return res.json(comments.reverse());
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }

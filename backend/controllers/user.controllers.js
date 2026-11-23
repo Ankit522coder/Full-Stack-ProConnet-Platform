@@ -4,6 +4,7 @@ import crypto from "crypto";
 import bcrypt from "bcrypt";
 import PDFDocument from "pdfkit";
 import fs from "fs";
+import ConnectionRequest from "../models/connections.model.js";
 
 
 const convertUserDataToPDF = async (userData) => {
@@ -64,7 +65,7 @@ export const register = async (req, res) => {
 
         await profile.save();
 
-        return res.json({ message: "User Created Successfully", user: newUser });
+        return res.status(201).json({ message: "User Created Successfully" });
 
     } catch (error) {
         return res.status(500).json({ message: error.message });
@@ -152,12 +153,13 @@ export const updateUserProfile = async (req, res) => {
 
         const { username, email } = newUserData;
 
-        const existingUser = await User.findOne({ $or: [{username }, { email }]});
+        const existingUser = await User.findOne({
+            $or: [{ username }, { email }],
+            _id: { $ne: user._id }
+        });
 
         if (existingUser) {
-            if (existingUser || String(existingUser._id) !==  String(user._id)){
-                return res.status(400).json({ message: "User already exists" });
-            }
+            return res.status(400).json({ message: "Username or email already exists" });
         }
 
         Object.assign(user, newUserData);
@@ -182,6 +184,10 @@ export const updateProfileData = async (req, res) => {
         }
 
         const profile_to_update = await Profile.findOne({ userId: userProfile._id });
+
+        if (!profile_to_update) {
+            return res.status(404).json({ message: "Profile not found" });
+        }
 
         Object.assign(profile_to_update, newProfileData);
 
@@ -208,12 +214,19 @@ export const getAllUserProfile = async (req, res) => {
 export const downloadProfile = async (req, res) => {
     const user_id = req.query.id;
 
-    const userProfile = await Profile.findOne({ userId: user_id })
-        .populate('userId', 'name email username profilePicture');
+    try {
+        const userProfile = await Profile.findOne({ userId: user_id })
+            .populate('userId', 'name email username profilePicture');
 
-    let outputPath = await convertUserDataToPDF(userProfile);
+        if (!userProfile) {
+            return res.status(404).json({ message: "Profile not found" });
+        }
 
-    return res.json({ "message": outputPath });
+        const outputPath = await convertUserDataToPDF(userProfile);
+        return res.json({ message: outputPath });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
 }
 
 
@@ -279,6 +292,7 @@ export const getMyConnectionsRequests = async (req, res) => {
 
 export const whatAreMyConnections = async (req, res) => {
     try {
+        const { token } = req.query;
         const user = await User.findOne({ token });
 
         if (!user) {
@@ -305,7 +319,10 @@ export const acceptConnectionRequest = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const connection = await ConnectionRequest.findOne({ _id: requestId });
+        const connection = await ConnectionRequest.findOne({
+            _id: requestId,
+            connectionId: user._id
+        });
 
         if (!connection) {
             return res.status(404).json({ message: "Connection not found" });
@@ -321,6 +338,32 @@ export const acceptConnectionRequest = async (req, res) => {
 
         return res.json({ message: "Request Updated" });
     } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+}
+
+
+
+export const getUserProfileAndUserBasedOnUsername = async (req, res) => {
+
+    try{
+        const { username } = req.query;
+        if (!username) {
+            return res.status(400).json({ message: "Username is required" });
+        }
+        const user = await User.findOne({
+            username
+        });
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const userProfile = await Profile.findOne({ userId: user._id })
+              .populate('userId', 'name username email profilePicture');
+        
+        return res.json({ "profile": userProfile })
+    } catch ( error ){
         return res.status(500).json({ message: error.message });
     }
 }
