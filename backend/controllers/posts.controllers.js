@@ -43,7 +43,13 @@ export const createPost = async (req, res) => {
 export const getAllPosts = async (req, res) => {
     try {
         const posts = await Post.find().populate("userId", "name email username profilePicture");
-        return res.status(200).json({ posts });
+        const postsWithCommentCounts = await Promise.all(posts.map(async (post) => {
+            const postData = post.toObject();
+            postData.comments = await Comment.countDocuments({ postId: post._id });
+            return postData;
+        }));
+
+        return res.status(200).json({ posts: postsWithCommentCounts });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
@@ -90,6 +96,10 @@ export const commentPost = async (req, res) => {
     const { token, post_id, commentBody } = req.body;
 
     try {
+        if (typeof commentBody !== "string" || !commentBody.trim()) {
+            return res.status(400).json({ message: "Comment cannot be empty" });
+        }
+
         const user = await User.findOne({ token: token }).select("_id");
 
         if (!user) {
@@ -107,7 +117,7 @@ export const commentPost = async (req, res) => {
         const comment = new Comment({
             userId: user._id,
             postId: post_id,
-            body: commentBody
+            body: commentBody.trim()
         });
 
         await comment.save();

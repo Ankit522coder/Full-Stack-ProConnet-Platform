@@ -4,18 +4,25 @@ import crypto from "crypto";
 import bcrypt from "bcrypt";
 import PDFDocument from "pdfkit";
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import ConnectionRequest from "../models/connections.model.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadDirectory = path.join(__dirname, "..", "uploads");
 
 const convertUserDataToPDF = async (userData) => {
     const doc = new PDFDocument();
 
     const outputPath = crypto.randomBytes(32).toString("hex") + ".pdf";
-    const stream = fs.createWriteStream("uploads/" + outputPath);
+    const stream = fs.createWriteStream(path.join(uploadDirectory, outputPath));
 
     doc.pipe(stream);
 
-    doc.image(`uploads/${userData.userId.profilePicture}`, { align: "center", width: 100 })
+    const profilePicture = path.join(uploadDirectory, userData.userId.profilePicture || "default.jpg");
+    if (fs.existsSync(profilePicture)) {
+        doc.image(profilePicture, { align: "center", width: 100 });
+    }
     doc.fontSize(14).text(`Name: ${userData.userId.name}`);
     doc.fontSize(14).text(`Username: ${userData.userId.username}`);
     doc.fontSize(14).text(`Email: ${userData.userId.email}`);
@@ -29,7 +36,11 @@ const convertUserDataToPDF = async (userData) => {
         doc.fontSize(14).text(`Years: ${work.years}`);
     });
 
-    doc.end();
+    await new Promise((resolve, reject) => {
+        stream.once("finish", resolve);
+        stream.once("error", reject);
+        doc.end();
+    });
 
     return outputPath;
 }
@@ -102,6 +113,10 @@ export const uploadProfilePicture = async (req, res) => {
     const { token } = req.body;
 
     try {
+        if (!req.file) {
+            return res.status(400).json({ message: "Profile picture is required" });
+        }
+
         const user = await User.findOne({ token: token });
 
         if (!user) {
@@ -240,18 +255,22 @@ export const sendConnectionRequest = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
+        if (!connectionId || user._id.toString() === connectionId.toString()) {
+            return res.status(400).json({ message: "You cannot connect with yourself" });
+        }
+
         const connectionUser = await User.findOne({ _id: connectionId });
 
         if (!connectionUser) {
             return res.status(404).json({ message: "Connection User not found" });
         }
 
-        const existingRequest = await ConnectionRequest.findOne(
-            {
-                userId: user._id,
-                connectionId: connectionUser._id
-            }
-        )
+        const existingRequest = await ConnectionRequest.findOne({
+            $or: [
+                { userId: user._id, connectionId: connectionUser._id },
+                { userId: connectionUser._id, connectionId: user._id }
+            ]
+        });
 
         if(existingRequest){
             return res.status(400).json({ message: "Request already sent" });

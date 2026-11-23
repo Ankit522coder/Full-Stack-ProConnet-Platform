@@ -1,17 +1,25 @@
 import { Router } from "express";
 import { activeCheck,createPost,getAllPosts,deletePost,commentPost,get_comments_by_post,delete_comment_of_user,increment_likes } from "../controllers/posts.controllers.js";
 import multer from "multer";
+import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 
 const router = Router();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadDirectory = path.join(__dirname, "..", "uploads");
+fs.mkdirSync(uploadDirectory, { recursive: true });
 
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/')
+        cb(null, uploadDirectory)
     },
     filename: (req, file, cb) => {
-        cb(null, file.originalname)
+        const extension = path.extname(file.originalname).toLowerCase();
+        cb(null, `${crypto.randomBytes(16).toString("hex")}${extension}`)
     }
 })
 
