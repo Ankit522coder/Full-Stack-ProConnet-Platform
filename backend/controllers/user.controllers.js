@@ -2,11 +2,13 @@ import Profile from "../models/profile.model.js";
 import User from "../models/user.model.js";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
+import nodemailer from "nodemailer";
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import ConnectionRequest from "../models/connections.model.js";
+import mongoose from "mongoose";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDirectory = path.join(__dirname, "..", "uploads");
@@ -109,6 +111,109 @@ export const login = async (req, res) => {
     }
 }
 
+export const requestPasswordReset = async (req, res) => {
+    try {
+        const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
+
+        const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
+        const port = Number(SMTP_PORT);
+        if (!SMTP_HOST || !Number.isInteger(port) || port < 1 || port > 65535 || !SMTP_USER || !SMTP_PASSWORD || !SMTP_FROM) {
+            return res.status(503).json({ message: "Password reset email is not configured" });
+        }
+
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.json({
+                message: "If an account exists for that email, a password reset link has been sent."
+            });
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        user.passwordResetToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+        user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000);
+        await user.save();
+
+        const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+        const resetLink = `${frontendUrl}/login?resetToken=${resetToken}`;
+        const transporter = nodemailer.createTransport({
+            host: SMTP_HOST,
+            port,
+            secure: port === 465,
+            auth: { user: SMTP_USER, pass: SMTP_PASSWORD }
+        });
+
+        try {
+            await transporter.sendMail({
+                from: SMTP_FROM,
+                to: user.email,
+                subject: "Reset your password",
+                text: `Use this link to reset your password. It expires in one hour:\n\n${resetLink}\n\nIf you did not request this, you can ignore this email.`
+            });
+        } catch (error) {
+            user.passwordResetToken = null;
+            user.passwordResetExpires = null;
+            await user.save();
+            throw error;
+        }
+
+        return res.json({
+            message: "If an account exists for that email, a password reset link has been sent."
+        });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+export const resetPassword = async (req, res) => {
+    try {
+        const { token, password } = req.body;
+        if (typeof token !== "string" || !token || typeof password !== "string") {
+            return res.status(400).json({ message: "Reset token and new password are required" });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({ message: "Password must be at least 8 characters" });
+        }
+
+        const resetTokenHash = crypto.createHash("sha256").update(token).digest("hex");
+        const user = await User.findOne({
+            passwordResetToken: resetTokenHash,
+            passwordResetExpires: { $gt: new Date() }
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: "This password reset link is invalid or has expired" });
+        }
+
+        const updatedUser = await User.findOneAndUpdate(
+            {
+                _id: user._id,
+                passwordResetToken: resetTokenHash,
+                passwordResetExpires: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    password: await bcrypt.hash(password, 10),
+                    passwordResetToken: null,
+                    passwordResetExpires: null,
+                    token: ""
+                }
+            }
+        );
+
+        if (!updatedUser) {
+            return res.status(400).json({ message: "This password reset link is invalid or has expired" });
+        }
+
+        return res.json({ message: "Password reset successfully. Please sign in with your new password." });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 export const uploadProfilePicture = async (req, res) => {
     const { token } = req.body;
 
@@ -132,6 +237,34 @@ export const uploadProfilePicture = async (req, res) => {
         return res.status(500).json({ message: error.message });
     }
 };
+
+export const uploadCoverPicture = async (req, res) => {
+    const { token } = req.body;
+
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "Cover picture is required" });
+        }
+
+        const user = await User.findOne({ token });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const profile = await Profile.findOne({ userId: user._id });
+        if (!profile) {
+            return res.status(404).json({ message: "Profile not found" });
+        }
+
+        profile.coverPicture = req.file.filename;
+        await profile.save();
+
+        return res.json({ message: "Cover Picture Updated" });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 export const getUserAndProfile = async (req, res) => {
     try {
         const { token } = req.query;
@@ -255,7 +388,11 @@ export const sendConnectionRequest = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        if (!connectionId || user._id.toString() === connectionId.toString()) {
+        if (!mongoose.isValidObjectId(connectionId)) {
+            return res.status(400).json({ message: "A valid user is required" });
+        }
+
+        if (user._id.toString() === connectionId.toString()) {
             return res.status(400).json({ message: "You cannot connect with yourself" });
         }
 
@@ -272,8 +409,20 @@ export const sendConnectionRequest = async (req, res) => {
             ]
         });
 
-        if(existingRequest){
-            return res.status(400).json({ message: "Request already sent" });
+        if (existingRequest?.status_accepted === true) {
+            return res.status(409).json({ message: "You are already connected" });
+        }
+
+        if (existingRequest && existingRequest.status_accepted == null) {
+            return res.status(409).json({ message: "A connection request is already pending" });
+        }
+
+        if (existingRequest) {
+            existingRequest.userId = user._id;
+            existingRequest.connectionId = connectionUser._id;
+            existingRequest.status_accepted = null;
+            await existingRequest.save();
+            return res.json({ message: "Request sent" });
         }
 
         const request = new ConnectionRequest({
@@ -332,24 +481,63 @@ export const acceptConnectionRequest = async (req, res) => {
     const { token, requestId, action_type  } = req.body;
 
     try {
+        if (!["accept", "reject", "withdraw", "remove"].includes(action_type)) {
+            return res.status(400).json({ message: "Unsupported connection action" });
+        }
+
+        if (!mongoose.isValidObjectId(requestId)) {
+            return res.status(400).json({ message: "A valid connection request is required" });
+        }
+
         const user = await User.findOne({ token });
 
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
 
+        if (action_type === "withdraw") {
+            const connection = await ConnectionRequest.findOne({
+                _id: requestId,
+                userId: user._id,
+                status_accepted: null
+            });
+
+            if (!connection) {
+                return res.status(404).json({ message: "Pending request not found" });
+            }
+
+            await connection.deleteOne();
+            return res.json({ message: "Request withdrawn" });
+        }
+
+        if (action_type === "remove") {
+            const connection = await ConnectionRequest.findOne({
+                _id: requestId,
+                status_accepted: true,
+                $or: [{ userId: user._id }, { connectionId: user._id }]
+            });
+
+            if (!connection) {
+                return res.status(404).json({ message: "Connection not found" });
+            }
+
+            await connection.deleteOne();
+            return res.json({ message: "Connection removed" });
+        }
+
         const connection = await ConnectionRequest.findOne({
             _id: requestId,
-            connectionId: user._id
+            connectionId: user._id,
+            status_accepted: null
         });
 
         if (!connection) {
-            return res.status(404).json({ message: "Connection not found" });
+            return res.status(404).json({ message: "Pending request not found" });
         }
 
         if (action_type === "accept") {
             connection.status_accepted = true;
-        }else{
+        } else {
             connection.status_accepted = false;
         }
 
@@ -370,9 +558,10 @@ export const getUserProfileAndUserBasedOnUsername = async (req, res) => {
         if (!username) {
             return res.status(400).json({ message: "Username is required" });
         }
-        const user = await User.findOne({
-            username
-        });
+        const user = await User.findOne({ username }) ??
+            (mongoose.isValidObjectId(username)
+                ? await User.findById(username)
+                : null);
 
         if (!user) {
             return res.status(404).json({ message: "User not found" });

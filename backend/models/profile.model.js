@@ -41,6 +41,10 @@ const ProfileSchema = new mongoose.Schema({
         type: String,
         default: '',
     },
+    coverPicture: {
+        type: String,
+        default: '',
+    },
     currentPost: {
         type: String,
         default: '',

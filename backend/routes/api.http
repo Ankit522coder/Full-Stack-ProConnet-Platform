@@ -20,6 +20,25 @@ content-Type: application/json
 
 ###
 
+POST http://localhost:9080/forgot-password HTTP/1.1
+content-Type: application/json
+
+{
+    "email": "rahul1@example.com"
+}
+
+###
+
+POST http://localhost:9080/reset-password HTTP/1.1
+content-Type: application/json
+
+{
+    "token": "token-from-reset-email",
+    "password": "new-password123"
+}
+
+###
+
 
 GET http://localhost:9080/get_user_and_profile
 Content-Type: application/json

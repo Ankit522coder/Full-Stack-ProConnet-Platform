@@ -1,5 +1,5 @@
 import {Router} from "express";
-import { login,register, uploadProfilePicture, updateUserProfile, getUserAndProfile, updateProfileData, getAllUserProfile, downloadProfile, sendConnectionRequest, getMyConnectionsRequests,whatAreMyConnections,acceptConnectionRequest, getUserProfileAndUserBasedOnUsername  } from "../controllers/user.controllers.js";
+import { login, register, requestPasswordReset, resetPassword, uploadProfilePicture, uploadCoverPicture, updateUserProfile, getUserAndProfile, updateProfileData, getAllUserProfile, downloadProfile, sendConnectionRequest, getMyConnectionsRequests, whatAreMyConnections, acceptConnectionRequest, getUserProfileAndUserBasedOnUsername } from "../controllers/user.controllers.js";
 import multer from "multer";
 import crypto from "crypto";
 import fs from "fs";
@@ -26,8 +26,13 @@ const upload = multer({ storage: storage });
 router.route("/update_profile_picture")
     .post(upload.single('profile_picture'), uploadProfilePicture);
 
+router.route("/update_cover_picture")
+    .post(upload.single('cover_picture'), uploadCoverPicture);
+
 router.route('/register').post(register);
 router.route('/login').post(login);
+router.route('/forgot-password').post(requestPasswordReset);
+router.route('/reset-password').post(resetPassword);
 router.route('/user_update').post(updateUserProfile);
 router.route('/get_user_and_profile').get(getUserAndProfile);
 router.route('/update_profile_data').post(updateProfileData);
