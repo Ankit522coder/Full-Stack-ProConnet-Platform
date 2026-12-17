@@ -1,0 +1,55 @@
+.container {
+    padding: 1.2rem;
+}
+
+.navBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    
+}
+
+.navBarOptionContainer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    font-weight: bold;
+}
+
+.buttonJoin {
+    background: #CD8987;
+    border-radius: 10px;
+    padding-block: 0.6rem;
+    padding-inline: 1.2rem;
+    color: white;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.navLink,
+.activeLink {
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.activeLink {
+    color: #cd8987;
+    font-weight: bold;
+}
+
+.greeting {
+    margin-right: 0.25rem;
+}
+
+.logoutButton {
+    border: 0;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+    font: inherit;
+}

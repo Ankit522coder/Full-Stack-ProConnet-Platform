@@ -1,0 +1,79 @@
+.container {
+    font-family: "Poppins";
+    padding: 1.2rem;
+}
+
+.mainContainer {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.mainContainer__left {
+    flex: 0.5;
+}
+
+.mainContainer__left > p:nth-child(1) {
+    font-size: 2.9rem;
+    background: -webkit-linear-gradient(45deg, #000000, #b2b2b2);
+    background-clip: text;
+    font-weight: bold;
+    -webkit-text-fill-color: transparent;
+}
+
+.mainContainer__left > p:nth-child(2) {
+    color: #4D4D4D;
+    font-size: 1.7rem;
+}
+
+.mainContainer__left > a.buttonJoin {
+    width: fit-content;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s;
+    margin-top: 0.8rem;
+    font-size: 1.4rem;
+    background: rgb(197,44,208);
+    color: white;
+    padding-inline: 1.2rem;
+    padding-block: 0.6rem;
+    border-radius: 20px;
+}
+
+
+.mainContainer__right {
+    flex: 0.5;
+}
+
+.mainContainer__right img {
+    width: 100%;
+    height: auto;
+}
+
+.buttonJoin {
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+@media screen and (max-width: 600px)  {
+    .mainContainer {
+        flex-direction: column;
+        gap: 2rem;
+        padding-top: 1.3rem;
+    }
+
+    .mainContainer__left {
+        flex: 1;
+        padding-top: 1.5rem;
+    }
+
+    .mainContainer__right {
+        flex: 1;
+        
+    }
+
+    .mainContainer__right img {
+        width: 100%;
+        
+    }
+}

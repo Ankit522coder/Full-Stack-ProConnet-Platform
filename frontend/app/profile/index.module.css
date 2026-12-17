@@ -1,0 +1,443 @@
+.container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 0.5rem;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.backDropContainer {
+    width: 100%;
+    height: 230px;
+    background:
+        linear-gradient(180deg, rgba(22, 54, 84, 0.05), rgba(36, 22, 75, 0.18)),
+        url("https://images.pexels.com/photos/545521/pexels-photo-545521.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1");
+    background-size: cover;
+    background-position: center 48%;
+    background-repeat: no-repeat;
+    position: relative;
+    border-radius: 16px;
+    overflow: visible;
+}
+
+.coverPictureEdit {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    padding: 0;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    cursor: pointer;
+    font: inherit;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.coverPictureEdit:hover {
+    transform: translateY(-1px);
+    background: #fff;
+}
+
+.coverPictureEdit:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+.coverPictureEdit svg {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.coverPictureEdit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.coverPictureError {
+    position: absolute;
+    top: 4.1rem;
+    right: 1rem;
+    z-index: 2;
+    max-width: min(24rem, calc(100% - 2rem));
+    margin: 0;
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    color: #fff;
+    background: #b91c1c;
+    font-size: 0.85rem;
+}
+
+.backDropContainer img {
+    width: 116px;
+    height: 116px;
+    object-fit: cover;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -52px;
+    left: 32px;
+    border: 5px solid #fff;
+    background: white;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    z-index: 1;
+}
+
+.profileContainer__details {
+    padding: 3.75rem 1.5rem 1.5rem;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.profileLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.62fr);
+    gap: 2rem;
+}
+
+.profileMain {
+    min-width: 0;
+}
+
+.profileName {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.username,
+.profileEmail {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.currentPost,
+.profileBio {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+}
+
+.profileBio {
+    color: #475569;
+}
+
+.recentActivity {
+    min-width: 0;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.recentActivity h3 {
+    margin-bottom: 1rem;
+    color: #0f172a;
+    font-size: 1.05rem;
+}
+
+.postCard {
+    margin-bottom: 0.75rem;
+    padding: 0.7rem;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.card p {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.card__profileContainer {
+    display: flex;
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e2e8f0;
+}
+
+.card__profileContainer img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* .backDrop {
+    width: 3.4rem;
+    height: auto;
+    height: 3.4rem;
+    object-fit: cover;
+    position: relative;
+} */
+
+.backDrop__overlay{
+   width: 116px;
+   height: 116px;
+   border-radius: 50%;
+   position: absolute;
+   bottom: -52px;
+   left: 32px;
+   text-align: center;
+   z-index: 2;
+   transition: background 0.2s, opacity 0.2s;
+   cursor: pointer;
+   color: white;
+   opacity: 0;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+}
+
+.backDrop__overlay:hover {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.58);
+}
+
+.postPlaceholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #cbd5e1, #e2e8f0);
+}
+
+.emptyActivity {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.workHistory {
+    padding: 1.4rem 1.5rem;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.workHistory h4 {
+    color: #0f172a;
+    font-size: 1.1rem;
+}
+
+.workHistoryContainer {
+    display: flex;
+    gap: 0.9rem;
+    padding-top: 1rem;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.workHistoryCard {
+    min-width: min(100%, 220px);
+    padding: 1rem 1.15rem;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.workHistoryCard p + p {
+    margin-top: 0.4rem;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+    .profileLayout {
+        grid-template-columns: 1fr;
+    }
+
+    .recentActivity {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 1rem 0.25rem;
+    }
+
+    .backDropContainer {
+        height: 180px;
+    }
+
+    .backDropContainer img {
+        width: 96px;
+        height: 96px;
+        bottom: -42px;
+        left: 20px;
+    }
+
+    .profileContainer__details {
+        padding: 3.25rem 1rem 1rem;
+    }
+
+    .backDrop__overlay {
+        width: 96px;
+        height: 96px;
+        bottom: -42px;
+        left: 20px;
+    }
+
+    .profileLayout {
+        gap: 1.25rem;
+    }
+
+    .profileName {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .workHistoryCard {
+        width: 100%;
+    }
+
+    .workHistory {
+        padding: 1.1rem;
+    }
+}
+
+.profileContainer__details input {
+    outline: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0.35rem 0.5rem;
+    width: fit-content;
+}
+
+.nameEdit {
+    max-width: 100%;
+    color: #0f172a;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.nameEdit:focus {
+    border-color: #bfdbfe;
+    background: #f8fafc;
+}
+
+.profileEmail {
+    margin: 0.25rem 0 1.2rem;
+}
+
+.bioLabel {
+    display: block;
+    margin: 1rem 0 0.4rem;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.updateProfileBtn {
+    align-self: flex-end;
+    padding: 0.7rem 1rem;
+    background: #1769aa;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.updateProfileBtn:hover {
+    background: #125589;
+}
+
+.profileContainer__details textarea {
+    display: block;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    outline: none;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    padding: 0.75rem;
+    color: #334155;
+    background: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.profileContainer__details textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+}
+
+.addWorkButton {
+    margin-top: 1rem;
+    padding: 0.65rem 1rem;
+    color: #1769aa;
+    background: #fff;
+    border: 1px solid #b8d7f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.addWorkButton:hover {
+    background: #eff8ff;
+}
+
+.commentsContainer {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.58);
+    overflow-y: auto;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+
+}
+
+.allCommentsContainer {
+    width: min(440px, 100%);
+    height: fit-content;
+    background: white;
+    border-radius: 14px;
+    position: relative;
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+}
+
+.inputField {
+    padding: 0.75rem 0.9rem;
+    outline: none;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    width: 100%;
+    font: inherit;
+}
+
