@@ -10,9 +10,9 @@ import {
     getConnectionRequest,
     getMyConnectionRequest,
 } from "@/app/redux/action/authAction";
+import { API_BASE_URL } from "@/app/config";
 import styles from "./index.module.css";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:9080";
 const DEFAULT_PROFILE_IMAGE = "/images/default.jpg";
 const TABS = [
     { id: "received", label: "Received" },
@@ -256,7 +256,7 @@ export default function MyConnectionsPage() {
                                         <Image
                                             className={styles.avatar}
                                             src={person?.profilePicture
-                                                ? `${BASE_URL}/${person.profilePicture}`
+                                                ? `${API_BASE_URL}/${person.profilePicture}`
                                                 : DEFAULT_PROFILE_IMAGE}
                                             alt=""
                                             width={56}

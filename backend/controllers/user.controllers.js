@@ -6,12 +6,9 @@ import nodemailer from "nodemailer";
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 import ConnectionRequest from "../models/connections.model.js";
 import mongoose from "mongoose";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadDirectory = path.join(__dirname, "..", "uploads");
+import { uploadDirectory } from "../config/storage.js";
 
 const convertUserDataToPDF = async (userData) => {
     const doc = new PDFDocument();

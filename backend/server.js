@@ -2,15 +2,13 @@ import express from 'express' ;
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import path from "path";
-import { fileURLToPath } from "url";
+import { uploadDirectory } from "./config/storage.js";
 import postRoutes from "./routes/posts.routes.js";
 import userRoutes from "./routes/user.routes.js";
 
 dotenv.config();
 
 const app = express();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT ?? 9080);
 const mongoUri = process.env.MONGODB_URI;
 
@@ -26,7 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(userRoutes);
 app.use(postRoutes);
-app.use(express.static(path.join(__dirname, "uploads")));
+app.use(express.static(uploadDirectory));
 
 
 const start = async () => {

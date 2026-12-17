@@ -2,14 +2,10 @@ import {Router} from "express";
 import { login, register, requestPasswordReset, resetPassword, uploadProfilePicture, uploadCoverPicture, updateUserProfile, getUserAndProfile, updateProfileData, getAllUserProfile, downloadProfile, sendConnectionRequest, getMyConnectionsRequests, whatAreMyConnections, acceptConnectionRequest, getUserProfileAndUserBasedOnUsername } from "../controllers/user.controllers.js";
 import multer from "multer";
 import crypto from "crypto";
-import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { uploadDirectory } from "../config/storage.js";
 
 const router = Router();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadDirectory = path.join(__dirname, "..", "uploads");
-fs.mkdirSync(uploadDirectory, { recursive: true });
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {

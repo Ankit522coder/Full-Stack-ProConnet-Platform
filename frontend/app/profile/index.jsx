@@ -7,9 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./index.module.css";
 import { getAboutUser } from "../redux/action/authAction/index.js";
 import { getAllPosts } from "../redux/action/postAction/index.js";
-import { clientServer } from "../config/index.jsx";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:9080";
+import { API_BASE_URL, clientServer } from "../config/index.jsx";
 
 export default function ProfilePage() {
 
@@ -130,7 +128,7 @@ export default function ProfilePage() {
                 <div
                     className={styles.backDropContainer}
                     style={userProfile.coverPicture ? {
-                        backgroundImage: `linear-gradient(180deg, rgba(22, 54, 84, 0.05), rgba(36, 22, 75, 0.18)), url("${BASE_URL}/${userProfile.coverPicture}")`,
+                        backgroundImage: `linear-gradient(180deg, rgba(22, 54, 84, 0.05), rgba(36, 22, 75, 0.18)), url("${API_BASE_URL}/${userProfile.coverPicture}")`,
                     } : undefined}
                 >
                     <button
@@ -164,7 +162,7 @@ export default function ProfilePage() {
                     <img
                         
                         src={userProfile.userId.profilePicture
-                            ? `${BASE_URL}/${userProfile.userId.profilePicture}`
+                            ? `${API_BASE_URL}/${userProfile.userId.profilePicture}`
                             : "/images/default.jpg"}
                         alt={`${userProfile.userId.name}'s profile`}
                     />
@@ -210,7 +208,7 @@ export default function ProfilePage() {
                                         <div className={styles.card}>
                                             <div className={styles.card__profileContainer}>
                                                 {post.media ? (
-                                                    <img src={`${BASE_URL}/${post.media}`} alt="" />
+                                                    <img src={`${API_BASE_URL}/${post.media}`} alt="" />
                                                 ) : (
                                                     <div className={styles.postPlaceholder} />
                                                 )}

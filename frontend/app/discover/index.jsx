@@ -5,10 +5,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/app/layout/DashboardLayout';
 import { getAllUsers } from '@/app/redux/action/authAction';
+import { API_BASE_URL } from '@/app/config';
 import styles from "./index.module.css";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:9080';
-
 
 export default function DiscoverPage() {
 
@@ -38,7 +36,7 @@ export default function DiscoverPage() {
                             <div onClick={() => {
                                 router.push(`/view_profile/${encodeURIComponent(user.userId._id)}`)
                             }} key={user._id} className={styles.userCard}>
-                                <img className={styles.userCard__image} src={`${BASE_URL}/${user.userId.profilePicture}`} alt="profile" />
+                                <img className={styles.userCard__image} src={`${API_BASE_URL}/${user.userId.profilePicture}`} alt="profile" />
                                 <div>
                                     <h1>{user.userId.name}</h1>
                                     <p>{user.userId.email}</p>

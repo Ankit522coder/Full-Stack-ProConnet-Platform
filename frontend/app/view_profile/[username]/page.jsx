@@ -10,10 +10,8 @@ import {
     getMyConnectionRequest,
     sendConnectionRequest,
 } from "../../redux/action/authAction";
-import { clientServer } from "../../config";
+import { API_BASE_URL, clientServer } from "../../config";
 import styles from "../index.module.css";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:9080";
 
 export default function ViewProfilePage() {
     const { username } = useParams();
@@ -122,7 +120,7 @@ export default function ViewProfilePage() {
                 "/user/download_resume",
                 { params: { id: profile.userId._id } }
             );
-            window.open(`${BASE_URL}/${response.data.message}`, "_blank", "noopener,noreferrer");
+            window.open(`${API_BASE_URL}/${response.data.message}`, "_blank", "noopener,noreferrer");
         } catch (requestError) {
             setDownloadError(
                 requestError.response?.data?.message ??
@@ -137,13 +135,13 @@ export default function ViewProfilePage() {
                 <div
                     className={styles.backDropContainer}
                     style={profile.coverPicture ? {
-                        backgroundImage: `linear-gradient(180deg, rgba(22, 54, 84, 0.05), rgba(36, 22, 75, 0.18)), url("${BASE_URL}/${profile.coverPicture}")`,
+                        backgroundImage: `linear-gradient(180deg, rgba(22, 54, 84, 0.05), rgba(36, 22, 75, 0.18)), url("${API_BASE_URL}/${profile.coverPicture}")`,
                     } : undefined}
                 >
                     <img
                         className={styles.backDrop}
                         src={profile.userId.profilePicture
-                            ? `${BASE_URL}/${profile.userId.profilePicture}`
+                            ? `${API_BASE_URL}/${profile.userId.profilePicture}`
                             : "/images/default.jpg"}
                         alt={`${profile.userId.name}'s profile`}
                     />
@@ -199,7 +197,7 @@ export default function ViewProfilePage() {
                                         <div className={styles.card}>
                                             <div className={styles.card__profileContainer}>
                                                 {post.media ? (
-                                                    <img src={`${BASE_URL}/${post.media}`} alt="" />
+                                                    <img src={`${API_BASE_URL}/${post.media}`} alt="" />
                                                 ) : (
                                                     <div className={styles.postPlaceholder} />
                                                 )}

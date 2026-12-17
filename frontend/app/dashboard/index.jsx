@@ -15,13 +15,13 @@ import {
 } from '../redux/action/postAction/index.js';
 import DashboardLayout from '../layout/DashboardLayout';
 import { openComments, resetPostId } from '../redux/reducer/postReducer';
+import { API_BASE_URL } from '../config/index.jsx';
 import styles from './index.module.css';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:9080';
 const DEFAULT_PROFILE_IMAGE = '/images/default.jpg';
 
 const getProfileImage = (profilePicture) => (
-    profilePicture ? `${BASE_URL}/${profilePicture}` : DEFAULT_PROFILE_IMAGE
+    profilePicture ? `${API_BASE_URL}/${profilePicture}` : DEFAULT_PROFILE_IMAGE
 );
 
 export default function Dashboard() {
@@ -153,7 +153,7 @@ export default function Dashboard() {
                                         <p style={{paddingTop: "1.3rem"}}>{post.body}</p>
 
                                         <div className={styles.singleCard__image}>
-                                            {post.media !== "" ? <Image src={`${BASE_URL}/${post.media}`} alt="Post media" width={800} height={450} unoptimized /> : <></>}
+                                            {post.media !== "" ? <Image src={`${API_BASE_URL}/${post.media}`} alt="Post media" width={800} height={450} unoptimized /> : <></>}
                                         </div>
 
                                         <div className={styles.optionsContainer}>
