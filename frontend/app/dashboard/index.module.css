@@ -33,9 +33,11 @@
 }
 
 .userProfile {
-    border-radius: 100%;
-    height: 60%;
-    width: fit-content;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .createPostContainer > textarea {
@@ -88,7 +90,10 @@
 }
 
 .singleCard__profileContainer>img {
-    width: 10%;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    object-fit: cover;
     border-radius: 50%;
 }
 
